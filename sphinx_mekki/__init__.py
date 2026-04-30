@@ -248,6 +248,11 @@ def setup_js_tag_helper(app: Sphinx, pagename: str, templatename: str, context: 
     context["js_tag"] = js_tag
 
 
+def _parse_pixel_value(value: str) -> int | None:
+    m = re.match(r"^(\d+(?:\.\d+)?)\s*(?:px)?$", value.strip())
+    return round(float(m.group(1))) if m else None
+
+
 class MekkiImageConverter(ImageConverter):
 
     default_priority = 200
@@ -263,12 +268,23 @@ class MekkiImageConverter(ImageConverter):
             node["alt"] = node["uri"]
             path = os.path.join(self.app.srcdir, node["uri"])
             node["uri"] = convert_to_data_uri(path)
-            # node having a scale attribute, but neither width nor height
-            if "scale" in node:
-                if not ("width" in node or "height" in node):
-                    size = get_image_size(path)
-                    node["width"] = str(size[0])
-                    node["height"] = str(size[1])
+            # when :scale: is set, fill in any missing dimension so Sphinx can apply
+            # the scale without needing to read the (now base64) image URI
+            if "scale" in node and not ("width" in node and "height" in node):
+                size = get_image_size(path)
+                if size:
+                    orig_w, orig_h = size
+                    if "width" not in node and "height" not in node:
+                        node["width"] = str(orig_w)
+                        node["height"] = str(orig_h)
+                    elif "height" not in node:
+                        spec_w = _parse_pixel_value(node["width"])
+                        if spec_w and orig_w:
+                            node["height"] = str(round(spec_w * orig_h / orig_w))
+                    else:
+                        spec_h = _parse_pixel_value(node["height"])
+                        if spec_h and orig_h:
+                            node["width"] = str(round(spec_h * orig_w / orig_h))
         except Exception as e:
             logger.error(f"[{EXT_NAME}] Exception: {e}")
 
