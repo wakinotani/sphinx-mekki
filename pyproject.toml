@@ -33,6 +33,7 @@ classifiers = [
 dependencies = [
   "rjsmin",
   "cssutils",
+  "sphinx<9",
 ]
 
 [project.urls]
