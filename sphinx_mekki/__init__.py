@@ -17,7 +17,7 @@ from sphinx import addnodes
 from sphinx.application import Sphinx
 from sphinx.util import isurl, logging
 from sphinx.transforms.post_transforms.images import ImageConverter
-from sphinx.builders.html import JavaScript, Stylesheet
+from sphinx.builders.html._assets import _JavaScript as JavaScript, _CascadingStyleSheet as Stylesheet
 from sphinx.writers.html import HTML5Translator
 from sphinx.environment import BuildEnvironment
 from sphinx.environment.collectors.toctree import TocTreeCollector
