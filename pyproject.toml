@@ -37,8 +37,10 @@ Issues = "https://github.com/wakinotani/sphinx-mekki/issues"
 [project.entry-points]
 "sphinx.builders" = { sphinx_mekki = "sphinx_mekki" }
 
-[tool.black]
+[tool.ruff]
+# used for both linting and formatting; target-version is taken from requires-python
 line-length = 119
-target-version = ['py38']
-include = '\.pyi?$'
-extend-exclude = ''
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, bugbear, pyupgrade
+select = ["E", "W", "F", "I", "B", "UP"]

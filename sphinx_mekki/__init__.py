@@ -1,28 +1,30 @@
 """sphinx-mekki"""
 
 from __future__ import annotations
-import os
+
 import base64
 import html
-import rjsmin
-import cssutils
 import mimetypes
-import shutil
+import os
 import re
+import shutil
+from importlib.metadata import version
 from typing import Any
+
+import cssutils
+import rjsmin
 from docutils import nodes
-from docutils.nodes import Node
-from docutils.nodes import Element
+from docutils.nodes import Element, Node
 from sphinx import addnodes
 from sphinx.application import Sphinx
-from sphinx.util import isurl, logging
-from sphinx.transforms.post_transforms.images import ImageConverter
-from sphinx.builders.html._assets import _JavaScript as JavaScript, _CascadingStyleSheet as Stylesheet
-from sphinx.writers.html import HTML5Translator
+from sphinx.builders.html._assets import _CascadingStyleSheet as Stylesheet
+from sphinx.builders.html._assets import _JavaScript as JavaScript
 from sphinx.environment import BuildEnvironment
 from sphinx.environment.collectors.toctree import TocTreeCollector
+from sphinx.transforms.post_transforms.images import ImageConverter
+from sphinx.util import isurl, logging
 from sphinx.util.images import get_image_size
-from importlib.metadata import version
+from sphinx.writers.html import HTML5Translator
 
 __version__ = version("sphinx-mekki")
 
@@ -65,7 +67,7 @@ def convert_to_data_uri(filename: str) -> str:
     if not filename:
         raise ValueError(f"[{EXT_NAME}] filename cannot be empty or None.")
     mimetype = guess_mimetype(filename)
-    data_uri = "data:{};base64,{}".format(mimetype, convert_to_base64_str(filename))
+    data_uri = f"data:{mimetype};base64,{convert_to_base64_str(filename)}"
     return data_uri
 
 
@@ -98,7 +100,7 @@ def setup_css_tag_helper(app: Sphinx, pagename: str, templatename: str, context:
             body = app.builder.highlighter.get_stylesheet()
         else:
             try:
-                with open(css_path, "r", encoding="utf-8") as file:
+                with open(css_path, encoding="utf-8") as file:
                     body = file.read()
             except FileNotFoundError:
                 logger.error(f"[{EXT_NAME}] CSS file not found: {css_path}")
@@ -110,7 +112,7 @@ def setup_css_tag_helper(app: Sphinx, pagename: str, templatename: str, context:
             sheet = cssutils.parseString(body)
         except Exception as e:
             logger.error(f"[{EXT_NAME}] Exception: {e}")
-            raise RuntimeError(f"[{EXT_NAME}] Failed to parse CSS file: {css_path}")
+            raise RuntimeError(f"[{EXT_NAME}] Failed to parse CSS file: {css_path}") from e
 
         out = ""
         for rule in sheet.cssRules:
@@ -219,7 +221,7 @@ def setup_js_tag_helper(app: Sphinx, pagename: str, templatename: str, context: 
                 uri = pathto(js.filename, resource=True)
                 js_path = os.path.abspath(os.path.join(app.outdir, os.path.dirname(pagename), uri))
                 try:
-                    with open(js_path, "r", encoding="utf-8") as file:
+                    with open(js_path, encoding="utf-8") as file:
                         body = file.read()
                 except FileNotFoundError:
                     logger.error(f"[{EXT_NAME}] JS file not found: {js_path}")
@@ -231,7 +233,7 @@ def setup_js_tag_helper(app: Sphinx, pagename: str, templatename: str, context: 
                     body = rjsmin.jsmin(body)
                 except Exception as e:
                     logger.error(f"[{EXT_NAME}] Exception: {e}")
-                    raise RuntimeError(f"[{EXT_NAME}] Failed to parse JS file: {js_path}")
+                    raise RuntimeError(f"[{EXT_NAME}] Failed to parse JS file: {js_path}") from e
 
         else:
             # str value (old styled)
@@ -239,7 +241,7 @@ def setup_js_tag_helper(app: Sphinx, pagename: str, templatename: str, context: 
 
         ret = ""
         if attrs:
-            ret = f'<script {" ".join(attrs)}>{body}</script>'
+            ret = f"<script {' '.join(attrs)}>{body}</script>"
         else:
             ret = f"<script>{body}</script>"
         setup_js_tag_helper.cache[js] = ret
@@ -254,7 +256,6 @@ def _parse_pixel_value(value: str) -> int | None:
 
 
 class MekkiImageConverter(ImageConverter):
-
     default_priority = 200
 
     def match(self, node: Node) -> bool:
@@ -316,9 +317,11 @@ def visit_download_reference_html(writer: MekkiHTML5Translator, node: Element) -
     mimetype = guess_mimetype(path)
     base64_str = convert_to_base64_str(path)
 
+    index = download_index[writer.builder.current_docname]
+
     script_atts = {"type": "text/javascript"}
     writer.body.append(writer.starttag(node, "script", "", **script_atts))
-    writer.body.append("var content_%d = '%s';" % (download_index[writer.builder.current_docname], base64_str))
+    writer.body.append(f"var content_{index} = '{base64_str}';")
     writer.body.append("</script>\n")
 
     atts = {
@@ -328,14 +331,10 @@ def visit_download_reference_html(writer: MekkiHTML5Translator, node: Element) -
         "onclick": "",
         "download": "",
     }
-    atts["ids"] = ["content_%d" % download_index[writer.builder.current_docname]]
+    atts["ids"] = [f"content_{index}"]
     atts["href"] = "#" + basename
     atts["download"] = basename
-    atts["onclick"] = "mekki_handle_download(content_%d, '%s', 'content_%d')" % (
-        download_index[writer.builder.current_docname],
-        mimetype,
-        download_index[writer.builder.current_docname],
-    )
+    atts["onclick"] = f"mekki_handle_download(content_{index}, '{mimetype}', 'content_{index}')"
     writer.body.append(writer.starttag(node, "a", "", **atts))
 
 
@@ -344,7 +343,6 @@ def depart_download_reference_html(writer: MekkiHTML5Translator, node: Element) 
 
 
 class MekkiHTML5Translator(HTML5Translator):
-
     # override sphinx.writers.html.HTML5Translator.get_secnumber
     def get_secnumber(self, node: Element) -> tuple[int, ...] | None:
         # modify not to use node['secnumber']
@@ -356,7 +354,7 @@ class MekkiHTML5Translator(HTML5Translator):
                 docname = self.docnames[-1]
                 anchorname = "{}/#{}".format(docname, node.parent["ids"][0])
                 if anchorname not in self.builder.secnumbers:
-                    anchorname = "%s/" % docname  # try first heading which has no anchor
+                    anchorname = f"{docname}/"  # try first heading which has no anchor
             else:
                 anchorname = "#" + node.parent["ids"][0]
                 if anchorname not in self.builder.secnumbers:
@@ -405,7 +403,6 @@ class MekkiHTML5Translator(HTML5Translator):
 
 
 class MekkiTocTreeCollector(TocTreeCollector):
-
     def assign_section_numbers(self, env: BuildEnvironment) -> list[str]:
 
         def _walk_toc(node: Element) -> None:
