@@ -14,7 +14,6 @@ requires-python = ">=3.8"
 classifiers = [
   "Framework :: Sphinx",
   "Framework :: Sphinx :: Extension",
-  "Framework :: Sphinx :: Theme",
   "Development Status :: 5 - Production/Stable",
   "License :: OSI Approved :: MIT License",
   "Environment :: Web Environment",
@@ -28,6 +27,7 @@ classifiers = [
 dependencies = [
   "rjsmin",
   "cssutils",
+  "mekki>=0.1",
 ]
 
 [project.urls]

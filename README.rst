@@ -28,4 +28,6 @@ You are optionally able to change the html_theme to ``mekki`` in the ``conf.py``
 
    html_theme = "mekki"
 
+Since version 0.10.0 (unreleased), the ``mekki`` theme is provided by the separate `mekki <https://github.com/wakinotani/mekki>`_ package, which is installed automatically as a dependency of ``sphinx-mekki``. The theme can also be used on its own without this extension.
+
 Enjoy writing docs!

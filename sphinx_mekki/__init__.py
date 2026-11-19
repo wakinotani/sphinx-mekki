@@ -459,11 +459,6 @@ def build_finished(app: Sphinx, exception: Exception) -> None:
         shutil.rmtree(d)
 
 
-def update_page_context(app: Sphinx, pagename: str, templatename: str, context: dict, doctree: Node) -> None:
-    if "display_toc" in context:
-        context["display_toc"] = app.builder.env.toc_num_entries[pagename] > 0
-
-
 def setup_cssutils() -> None:
 
     import logging
@@ -477,11 +472,9 @@ def setup_cssutils() -> None:
 
 def setup(app: Sphinx) -> dict[str, Any]:
 
-    # add mekki_simple theme
-    app.add_html_theme(
-        "mekki",
-        os.path.join(os.path.abspath(os.path.dirname(__file__)), "themes", "mekki"),
-    )
+    # the mekki theme now lives in the separate "mekki" package;
+    # load it for backward compatibility (registers the theme and its page context hook)
+    app.setup_extension("mekki")
 
     # embed image/figure directives
     app.add_post_transform(MekkiImageConverter)
@@ -510,9 +503,6 @@ def setup(app: Sphinx) -> dict[str, Any]:
     # support mekki style section numbers
     app.add_env_collector(MekkiTocTreeCollector)
     app.set_translator("html", MekkiHTML5Translator)
-
-    # localtoc
-    app.connect("html-page-context", update_page_context)
 
     # remove unused files
     app.connect("build-finished", build_finished, priority=950)
