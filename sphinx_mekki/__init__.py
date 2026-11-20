@@ -258,16 +258,23 @@ def _parse_pixel_value(value: str) -> int | None:
 class MekkiImageConverter(ImageConverter):
     default_priority = 200
 
+    def _builder_cls(self) -> type:
+        # SphinxTransform.app is deprecated since Sphinx 9.0 (removed in 11);
+        # env._builder_cls is what Sphinx's own image converters use instead.
+        # Fall back to the builder instance on Sphinx < 9, which lacks it.
+        builder_cls = getattr(self.env, "_builder_cls", None)
+        return builder_cls if builder_cls is not None else type(self.app.builder)
+
     def match(self, node: Node) -> bool:
-        if self.app.builder.supported_image_types == []:
+        builder_cls = self._builder_cls()
+        if not builder_cls.supported_image_types:
             return False
-        else:
-            return self.app.builder.supported_data_uri_images
+        return builder_cls.supported_data_uri_images
 
     def handle(self, node: Node) -> None:
         try:
             node["alt"] = node["uri"]
-            path = os.path.join(self.app.srcdir, node["uri"])
+            path = os.path.join(self.env.srcdir, node["uri"])
             node["uri"] = convert_to_data_uri(path)
             # when :scale: is set, fill in any missing dimension so Sphinx can apply
             # the scale without needing to read the (now base64) image URI
