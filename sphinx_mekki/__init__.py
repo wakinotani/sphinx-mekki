@@ -443,6 +443,20 @@ class MekkiTocTreeCollector(TocTreeCollector):
         return rewrite_needed
 
 
+def clear_caches() -> None:
+    """Clear the module-level caches and counters kept during a build."""
+    for func in (convert_to_base64_str, setup_css_tag_helper, setup_js_tag_helper):
+        if hasattr(func, "cache"):
+            func.cache.clear()
+    download_index.clear()
+
+
+def reset_caches(app: Sphinx, *args: Any) -> None:
+    # caches are keyed by file path only, so they must not outlive a build;
+    # otherwise a rebuild in the same process embeds stale file contents
+    clear_caches()
+
+
 def build_finished(app: Sphinx, exception: Exception) -> None:
 
     # remove outdir/_static
@@ -503,6 +517,10 @@ def setup(app: Sphinx) -> dict[str, Any]:
 
     # remove unused files
     app.connect("build-finished", build_finished, priority=950)
+
+    # do not let caches survive across builds in the same process
+    app.connect("builder-inited", reset_caches)
+    app.connect("build-finished", reset_caches)
 
     return {
         "version": __version__,
