@@ -19,6 +19,7 @@ from sphinx import addnodes
 from sphinx.application import Sphinx
 from sphinx.builders.html._assets import _CascadingStyleSheet as Stylesheet
 from sphinx.builders.html._assets import _JavaScript as JavaScript
+from sphinx.config import Config
 from sphinx.environment import BuildEnvironment
 from sphinx.environment.collectors.toctree import TocTreeCollector
 from sphinx.transforms.post_transforms.images import ImageConverter
@@ -477,6 +478,40 @@ def build_finished(app: Sphinx, exception: Exception) -> None:
         shutil.rmtree(d)
 
 
+# a self-contained page has no other pages to link to (global toc, previous/next
+# links, search, source link), so the sidebar only holds the page's own toc
+# (_templates/mekki_localtoc.html)
+MEKKI_SIDEBARS = {"**": ["mekki_localtoc.html"]}
+
+# mekki theme options for a self-contained page
+MEKKI_THEME_OPTIONS = {"logo_link": "top", "show_sidebar_title": "false"}
+
+MEKKI_TEMPLATES_PATH = os.path.join(os.path.abspath(os.path.dirname(__file__)), "_templates")
+
+
+def set_default_sidebars(app: Sphinx, config: Config) -> None:
+    # make mekki_localtoc.html available
+    if MEKKI_TEMPLATES_PATH not in config.templates_path:
+        config.templates_path = [*config.templates_path, MEKKI_TEMPLATES_PATH]
+    # html_sidebars of the project wins over the theme's sidebars;
+    # only fill it in when the project does not set it
+    if not config.html_sidebars:
+        config.html_sidebars = MEKKI_SIDEBARS
+    # with the mekki theme, let the logo link to the top of the page instead of
+    # the root document, and show only the logo without the project title,
+    # unless the project sets these options (other themes do not know them,
+    # and Sphinx warns about unknown theme options)
+    if config.html_theme == "mekki":
+        config.html_theme_options = {**MEKKI_THEME_OPTIONS, **config.html_theme_options}
+
+
+def show_local_toc(app: Sphinx, pagename: str, templatename: str, context: dict[str, Any], doctree: Node) -> None:
+    # Sphinx only sets display_toc for a page with more than one section;
+    # show the local toc on every page that has one
+    if context.get("toc"):
+        context["display_toc"] = True
+
+
 def setup_cssutils() -> None:
 
     import logging
@@ -491,8 +526,13 @@ def setup_cssutils() -> None:
 def setup(app: Sphinx) -> dict[str, Any]:
 
     # the mekki theme now lives in the separate "mekki" package;
-    # load it for backward compatibility (registers the theme and its page context hook)
+    # load it for backward compatibility (registers the theme)
     app.setup_extension("mekki")
+
+    # sidebar: the local toc only, shown on every page; with the mekki theme,
+    # the logo links to the page top and the project title is hidden
+    app.connect("config-inited", set_default_sidebars)
+    app.connect("html-page-context", show_local_toc)
 
     # embed image/figure directives
     app.add_post_transform(MekkiImageConverter)

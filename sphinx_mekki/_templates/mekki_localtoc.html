@@ -1,0 +1,9 @@
+{#- sphinx-mekki sidebar template: the table of contents of the current page.
+    Same as basic's localtoc.html without the "Table of Contents" heading,
+    which links to the root document; a self-contained page has no other
+    pages to link to. The first entry is the page title, linking to "#". #}
+{%- if display_toc %}
+  <div class="localtoc">
+    {{ toc }}
+  </div>
+{%- endif %}
