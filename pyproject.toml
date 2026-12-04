@@ -37,6 +37,9 @@ Issues = "https://github.com/wakinotani/sphinx-mekki/issues"
 [project.entry-points]
 "sphinx.builders" = { sphinx_mekki = "sphinx_mekki" }
 
+[tool.hatch.build.targets.sdist]
+exclude = [".github"]
+
 [tool.ruff]
 # used for both linting and formatting; target-version is taken from requires-python
 line-length = 119
