@@ -28,13 +28,13 @@ You are optionally able to change the html_theme to ``mekki`` in the ``conf.py``
 
    html_theme = "mekki"
 
-Since version 0.10.0 (unreleased), the ``mekki`` theme is provided by the separate `mekki <https://github.com/wakinotani/mekki>`_ package, which is installed automatically as a dependency of ``sphinx-mekki``. The theme can also be used on its own without this extension.
+Since version 0.10.0, the ``mekki`` theme is provided by the separate `mekki <https://github.com/wakinotani/mekki>`_ package, which is installed automatically as a dependency of ``sphinx-mekki``. The theme can also be used on its own without this extension.
 
 Sidebar
 ========================================================================
 
 Each page is meant to be used on its own, without links to the other pages.
-So, since version 0.10.0 (unreleased), the sidebar holds only the table of
+So, since version 0.10.0, the sidebar holds only the table of
 contents of the page itself, and it is shown on every page, even on a page
 with only its title. The global table of contents, the previous/next links,
 the source link and the search box are not shown.
