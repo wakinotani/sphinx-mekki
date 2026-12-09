@@ -86,6 +86,12 @@ def embed_logo(app: Sphinx, pagename: str, templatename: str, context: dict, doc
         # convert logo file to data_URI
         logo_path = os.path.abspath(os.path.join(app.outdir, "_static", logo_url))
         context["logo_url"] = convert_to_data_uri(logo_path)
+    # the logo of the dark scheme of the mekki theme (logo_dark option, a file
+    # in html_static_path): layout.html uses logo_dark_url when it is given
+    logo_dark = context.get("theme_logo_dark")
+    if logo_dark and isinstance(logo_dark, str) and not isurl(logo_dark):
+        logo_dark_path = os.path.abspath(os.path.join(app.outdir, "_static", logo_dark))
+        context["logo_dark_url"] = convert_to_data_uri(logo_dark_path)
 
 
 def setup_css_tag_helper(app: Sphinx, pagename: str, templatename: str, context: dict, doctree: Node) -> None:

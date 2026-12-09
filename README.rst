@@ -61,4 +61,7 @@ by setting these theme options, unless your ``html_theme_options`` sets them:
 With other themes, the logo and the title are left as the theme shows them,
 and still link to the root document.
 
+The logo of the dark color scheme of ``mekki`` (its ``logo_dark`` option) is
+embedded as well.
+
 Enjoy writing docs!
