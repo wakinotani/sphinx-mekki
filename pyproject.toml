@@ -38,7 +38,7 @@ Issues = "https://github.com/wakinotani/sphinx-mekki/issues"
 "sphinx.builders" = { sphinx_mekki = "sphinx_mekki" }
 
 [tool.hatch.build.targets.sdist]
-exclude = [".github"]
+exclude = [".github", "release-notes"]
 
 [tool.ruff]
 # used for both linting and formatting; target-version is taken from requires-python

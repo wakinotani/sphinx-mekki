@@ -1,7 +1,11 @@
 # Build sphinx-mekki and publish it.
 #
 # - push a tag vX.Y.Z: publish to PyPI, then create a GitHub release with the same dist files
+#   and release-notes/X.Y.Z.md as its notes
 # - run the workflow by hand (Actions tab, "Run workflow"): publish to TestPyPI only
+#
+# Both stop before publishing if release-notes/X.Y.Z.md (X.Y.Z: the version in
+# pyproject.toml) does not exist, so write and commit it before the release.
 #
 # PyPI and TestPyPI use trusted publishing, so no API token is stored here.
 # Each index needs a trusted publisher for this repository, workflow release.yml
@@ -33,10 +37,21 @@ jobs:
             echo "::error::tag ${GITHUB_REF_NAME} does not match version ${version}"
             exit 1
           fi
+      - name: Check that the release notes of the version exist
+        run: |
+          notes="release-notes/$(uv version --short).md"
+          if [ ! -s "${notes}" ]; then
+            echo "::error::${notes} does not exist or is empty"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: release-notes/
 
   publish-testpypi:
     if: github.event_name == 'workflow_dispatch'
@@ -82,7 +97,15 @@ jobs:
         with:
           name: dist
           path: dist/
-      - name: Create the release with the dist files
-        run: gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" --title "${GITHUB_REF_NAME}" --generate-notes
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-notes
+          path: release-notes/
+      - name: Create the release with the dist files and the release notes
+        run: >-
+          gh release create "${GITHUB_REF_NAME}" dist/*
+          --repo "${GITHUB_REPOSITORY}"
+          --title "${GITHUB_REF_NAME}"
+          --notes-file "release-notes/${GITHUB_REF_NAME#v}.md"
         env:
           GH_TOKEN: ${{ github.token }}
