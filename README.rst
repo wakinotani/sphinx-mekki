@@ -51,12 +51,13 @@ root document. If your ``conf.py`` sets ``html_sidebars``, that is used
 instead.
 
 With the ``mekki`` theme, only the logo is shown at the top of the sidebar,
-without the project title, and it links to the top of the page. This is done
-by setting these theme options, unless your ``html_theme_options`` sets them:
+without the project title, and it links to the top of the page; there are
+no related (navigation) bars. This is done by setting these theme options,
+unless your ``html_theme_options`` sets them:
 
 .. code-block:: python
 
-   html_theme_options = {"logo_link": "top", "show_sidebar_title": "false"}
+   html_theme_options = {"logo_link": "top", "show_sidebar_title": "false", "relbar": "false"}
 
 With other themes, the logo and the title are left as the theme shows them,
 and still link to the root document.

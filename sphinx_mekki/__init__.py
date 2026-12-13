@@ -489,8 +489,9 @@ def build_finished(app: Sphinx, exception: Exception) -> None:
 # (_templates/mekki_localtoc.html)
 MEKKI_SIDEBARS = {"**": ["mekki_localtoc.html"]}
 
-# mekki theme options for a self-contained page
-MEKKI_THEME_OPTIONS = {"logo_link": "top", "show_sidebar_title": "false"}
+# mekki theme options for a self-contained page: the logo links to the page top
+# without the project title, and no related bars (links to other pages)
+MEKKI_THEME_OPTIONS = {"logo_link": "top", "show_sidebar_title": "false", "relbar": "false"}
 
 MEKKI_TEMPLATES_PATH = os.path.join(os.path.abspath(os.path.dirname(__file__)), "_templates")
 
@@ -504,8 +505,8 @@ def set_default_sidebars(app: Sphinx, config: Config) -> None:
     if not config.html_sidebars:
         config.html_sidebars = MEKKI_SIDEBARS
     # with the mekki theme, let the logo link to the top of the page instead of
-    # the root document, and show only the logo without the project title,
-    # unless the project sets these options (other themes do not know them,
+    # the root document, show only the logo without the project title, and
+    # hide the related bars, unless the project sets these options (other themes do not know them,
     # and Sphinx warns about unknown theme options)
     if config.html_theme == "mekki":
         config.html_theme_options = {**MEKKI_THEME_OPTIONS, **config.html_theme_options}
@@ -536,7 +537,7 @@ def setup(app: Sphinx) -> dict[str, Any]:
     app.setup_extension("mekki")
 
     # sidebar: the local toc only, shown on every page; with the mekki theme,
-    # the logo links to the page top and the project title is hidden
+    # the logo links to the page top, the project title and the related bars are hidden
     app.connect("config-inited", set_default_sidebars)
     app.connect("html-page-context", show_local_toc)
 
