@@ -9,7 +9,7 @@ authors = [
   { name="Yoshiyuki Wakinotani", email="wakinotani@gmail.com" },
 ]
 description = "A Sphinx extension to embed images, download files, CSSs, and JSs into a single HTML file."
-readme = "README.rst"
+readme = "README.md"
 requires-python = ">=3.11"
 classifiers = [
   "Framework :: Sphinx",
